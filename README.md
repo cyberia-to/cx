@@ -2,8 +2,9 @@
 
 the daily fix of the [century index](https://cx.cyberia.my) — ticker CX, the unit
 of account for century-scale obligations. the specification is
-[specs/century-index.md](specs/century-index.md); this crate computes and
-publishes what it defines.
+[specs/century-index.md](specs/century-index.md). the contracts that publish
+it are [specs/eth.md](specs/eth.md). this crate is the reconstruction from
+free public series, not that deployment.
 
 the pipeline is four steps: pull each leg from its public source, carry every fix
 onto a dense daily calendar, average each leg over the trailing 365 days, then

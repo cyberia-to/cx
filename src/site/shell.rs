@@ -177,7 +177,7 @@ pub fn page(p: &Parts) -> String {
       <li>Reset — annual, on the contract anniversary; the TWAP window ends 30 days before payment, so the tenant knows the invoice a month ahead</li>
       <li>Settlement — the CX owed are converted at that day's fix into the payment currency, never capped <span class="mute">— dollars, rupiah or satoshi are what the rent is paid in, not what it is</span></li>
       <li>Nothing on top — no collar, no floor, no ruler: a clamp needs a unit outside the index, and that unit becomes a second bet over the basket</li>
-      <li>Oracle — a daily on-chain fix; on divergence the annex computation from named public fixes prevails <span class="mute">— index disputes are arithmetic, never renegotiation</span></li>
+      <li>Oracle — a daily on-chain fix; on divergence the tenant's recomputation of the invoice from the lease's check prices prevails <span class="mute">— index disputes are arithmetic, never renegotiation</span></li>
     </ul>
   </section>
 
@@ -196,7 +196,7 @@ pub fn page(p: &Parts) -> String {
     <h2>Sources</h2>
     <div class="note">
       This published series is a reconstruction from free public data, not the contractual
-      annex fix: BTC and ETH from Coinbase daily closes, gold as
+      fix: BTC and ETH from Coinbase daily closes, gold as
       <a href="https://paxos.com/paxg/">PAXG</a> daily closes from Yahoo Finance (one token per troy ounce; the
       <a href="https://prices.lbma.org.uk/">LBMA</a> PM fix is the fallback), CNY from the ECB reference rate,
       Brent and the IMF copper and uranium assessments from

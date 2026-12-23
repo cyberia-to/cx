@@ -2,8 +2,9 @@
 
 the daily fix of the [century index](https://cx.cyberia.my) — ticker CX, the unit
 of account for century-scale obligations. the specification is
-[specs/century-index.md](specs/century-index.md); this crate computes and
-publishes what it defines.
+[specs/century-index.md](specs/century-index.md). the contracts that publish
+it are [specs/eth.md](specs/eth.md). this crate is the reconstruction from
+free public series, not that deployment.
 
 the pipeline is four steps: pull each leg from its public source, carry every fix
 onto a dense daily calendar, average each leg over the trailing 365 days, then
@@ -75,7 +76,7 @@ shapes have purpose-built parsers.
 
 this is a reconstruction from free public data — evidence and orientation, never
 the contractual fix. a signed lease names its own sources with fallbacks, per the
-cessation waterfall in the protocol.
+order a dead source is replaced in, in the basket of the specification.
 
 every leg carries a full 365-day window behind the base date; the rule that a
 younger leg averages over what it has, once 90 days exist, stays as a safeguard.

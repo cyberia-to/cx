@@ -132,9 +132,10 @@ fn gather(f: &Fetcher, raw_from: i64, today: i64) -> Result<Vec<(&'static str, S
     out.push(("USD", usd));
 
     // gold: PAXG-USD daily closes (Yahoo Finance chart, six years in one answer) — one token is one fine troy ounce
-    // of London Good Delivery gold, the unit of the LBMA fix. the crypto-native fix is primary (century-index.md §7,
-    // v0.7); the LBMA json is the fallback, and since 2026-09-29 it answers 403 to every machine, which stopped the
-    // daily fix for seven weeks. Coinbase lists PAXG-USD too, but its candles begin too late for the base window.
+    // of London Good Delivery gold, the unit of the LBMA fix. the crypto-native fix is primary (the read column
+    // of the basket in century-index.md, v0.7); the LBMA json is the fallback — the check column — and since
+    // 2026-09-29 it answers 403 to every machine, which stopped the daily fix for seven weeks.
+    // Coinbase lists PAXG-USD too, but its candles begin too late for the base window.
     let gold = match f
         .get("yahoo-PAXG-USD", &fetch::yahoo_url("PAXG-USD"))
         .map_err(|e| e.to_string())
@@ -196,9 +197,10 @@ fn run() -> Result<(), String> {
     let mut twaps: Vec<(&'static str, Daily)> = Vec::with_capacity(raw.len());
     let mut coverage: Vec<(&'static str, String, usize)> = Vec::new();
     for (ticker, s) in &raw {
-        // a leg whose source went quiet is still carried forward, per §3 — but
-        // silence past a print cycle is worth saying out loud rather than
-        // burying under a fresh-looking number.
+        // a leg whose source went quiet is still carried forward, the way a closed
+        // market carries its last fix (century-index.md, the week) — but silence
+        // past a print cycle is worth saying out loud rather than burying under a
+        // fresh-looking number.
         if let Some((last_day, _)) = s.last() {
             let stale = today - last_day;
             if stale > STALE_AFTER_DAYS && *ticker != "USD" {
@@ -247,7 +249,7 @@ fn run() -> Result<(), String> {
 
     let idx = index::build(&twaps, base_day).map_err(|e| e.to_string())?;
 
-    // §2 of the protocol: what a lease written on the base date invoiced —
+    // the lease of the protocol: what a lease written on the base date invoiced —
     // the index on each anniversary, nothing else
     let path = idx.rent_path();
     let annual_rate = idx.annual_rate().unwrap_or(0);

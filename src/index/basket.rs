@@ -7,10 +7,10 @@
 
 use crate::num::SCALE;
 
-/// the trailing window of §3: every price enters as a 365-day average.
+/// the `window` parameter of the specification: every price enters as a 365-day average.
 pub const TWAP_WINDOW: usize = 365;
 
-/// the death rule of §2: a leg whose trailing average closes below this share
+/// the death rule of the definition: a leg whose trailing average closes below this share
 /// of its peak trailing average leaves the basket. in basis points.
 pub const DEATH_BP: i128 = 1_000;
 

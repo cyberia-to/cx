@@ -65,7 +65,7 @@ impl Series {
 
     /// expand into one value per calendar day over `[from, to]`, carrying the
     /// last observation forward across weekends, holidays and — for the
-    /// monthly IMF legs — the rest of the month. §3 of the protocol: a closed
+    /// monthly IMF legs — the rest of the month. the week of the protocol: a closed
     /// market carries its last fix forward.
     ///
     /// returns `None` when no observation exists at or before `from`, since
@@ -113,7 +113,7 @@ impl Daily {
     }
 
     /// trailing arithmetic mean over `window` calendar days ending on each day,
-    /// the "annual TWAP" of §3.
+    /// the "annual TWAP" — the mean of the last `window` closes of the definition.
     ///
     /// a leg whose market is younger than the window averages over what it has,
     /// once at least `min_days` of fixes exist — a shorter honest window beats

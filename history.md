@@ -66,7 +66,7 @@ what one CX holds on 2026-11-16 — the weights are fixed and the basket is reba
 
 ## sources
 
-this series is a reconstruction from free public data — evidence and orientation, never the contractual fix. a signed annex names its own sources with fallbacks, per the cessation waterfall in [[century-index]].
+this series is a reconstruction from free public data — evidence and orientation, never the contractual fix. a signed lease names its own sources with fallbacks, per the order a dead source is replaced in, in the basket of [[century-index]].
 
 | leg | source | observed range |
 |---|---|---|

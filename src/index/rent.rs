@@ -17,7 +17,7 @@ pub struct Anniversary {
 }
 
 impl Index {
-    /// the rent path of §2 from the base date: one CX a year, read off the
+    /// the rent path of the lease from the base date: one CX a year, read off the
     /// index on each anniversary. no ruler, no collar, no floor — the audit
     /// of 2026-11-16 retired them.
     pub fn rent_path(&self) -> Vec<Anniversary> {

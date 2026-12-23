@@ -76,7 +76,7 @@ shapes have purpose-built parsers.
 
 this is a reconstruction from free public data — evidence and orientation, never
 the contractual fix. a signed lease names its own sources with fallbacks, per the
-cessation waterfall in the protocol.
+order a dead source is replaced in, in the basket of the specification.
 
 every leg carries a full 365-day window behind the base date; the rule that a
 younger leg averages over what it has, once 90 days exist, stays as a safeguard.

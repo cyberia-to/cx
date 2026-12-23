@@ -116,7 +116,7 @@ The constructor takes the eight weights, the window, the death line, `jumpUp`, `
 
 For each leg the contract stores the last `window` closes, their sum, how many closes are in the window, the previous mean, the highest mean, the previous close, and whether the leg is alive. It also stores the 36-decimal level, the published level, and the last day published.
 
-`previous()` returns the previous index. `day()` returns the last published day. `closes(leg)` returns the closes in the window, oldest first.
+`previous()` returns the previous index. `day()` returns the last published day. `closes(leg)` returns the closes in the window, oldest first. `sum(leg)` and `count(leg)` return the sum of those closes and how many are in the window. `previousMean(leg)` and `previousClose(leg)` return those two stored numbers. `wide()` returns the 36-decimal level. A following index's constructor reads all of them, and the mean, the highest mean and the alive bit from `leg(i)`. Reading changes nothing.
 
 The mean of a leg is the sum of the closes in its window divided by the count, integer division.
 
@@ -125,7 +125,7 @@ The mean of a leg is the sum of the closes in its window divided by the count, i
 Anyone can call `publish(bytes[] updateData)`. The order is fixed.
 
 1. Apply the Pyth update when `updateData` is not empty, as the sources section says. Refund any surplus.
-2. On the first deployment, fail unless today is the base day, or exactly one day after the last published day. On a following index, the base day is the day after `previous().day()`, and the same one-day rule applies after that.
+2. On the first deployment, fail unless today is the base day, or exactly one day after the last published day. On a following index, the base day is the one stored at construction, and the same one-day rule applies after that.
 3. Read every living leg. Each read must be fresh. Where a previous close exists, the close must sit inside the jump bound. A print outside the bound is accepted only when `allow` for that leg is ready, and that acceptance uses the permission up. A dead leg is not read. The base day of the first deployment skips the bound.
 4. On the base day of the first deployment, store the closes, set each mean, each previous mean, each highest mean and each previous close to that close, set the 36-decimal level to 1 × 10³⁶, set the published level to 1 × 10¹⁸, and stop. There is no return and no death.
 5. On the base day of a following index, roll the copied window with today's closes, set the previous mean of each leg to the mean just computed, then take the step. The step is a ratio of 1 × 10¹⁸, and the level does not move. Then apply death.
@@ -154,7 +154,7 @@ A second publication on the same day fails. A publication that skips a day fails
 
 For each leg alive at the start, the close is the previous close. The call then rolls the window, takes the step, and applies death, as a later day of `publish` does. The day it stores is the last published day plus one, not today. It writes `Repeated(day)`, and a `Death` record for each leg that dies.
 
-Catching up to yesterday is a series of these calls. Today is always `publish`. Because the close equals the previous close, the mean moves only when a different close leaves the window.
+Catching up to yesterday is a series of these calls. Today is always `publish`. Most of this catching up is the weekend, in the week section below. Because the close equals the previous close, the mean moves only when a different close leaves the window.
 
 ### changing a source
 
@@ -174,13 +174,15 @@ The acceptance writes `Allowed(leg)`.
 
 A new weight, window, death line, jump bound, or base level is a new index. A new source is not. The constructor is given the address of the index it follows. `previous()` returns that address.
 
-At construction the following index copies, for each leg, the previous index's closes, sum, count, previous mean, highest mean, previous close, and alive bit. If its window is shorter than the number of closes it copies, it keeps the newest closes that fit and recomputes the sum and the count. If its window is longer, it keeps every copied close and the count stays short until later days fill it. It copies the 36-decimal level and the published level.
+At construction the following index copies, for each leg, the previous index's closes, sum, count, previous mean, highest mean, previous close, and alive bit. If its window is shorter than the number of closes it copies, it keeps the newest closes that fit and recomputes the sum and the count. If its window is longer, it keeps every copied close and the count stays short until later days fill it. It copies the 36-decimal level and the published level. It also reads `previous().day()`, which must already be set or the constructor fails, and stores that day plus one as its own base day. The base day does not move afterwards: no call reads `previous()` again.
 
-Its first `publish` is the UTC day after `previous().day()`. The previous index is caught up, by `repeat` and then `publish`, before that day. On that first day the window copied above is rolled with the new closes, the previous mean is set to the mean just computed, and the step leaves the level where it was. The next day is an ordinary step from that mean. A leg that was dead stays dead and is not read.
+Its first `publish` is that stored base day. On that first day the window copied above is rolled with the new closes, the previous mean is set to the mean just computed, and the step leaves the level where it was. The next day is an ordinary step from that mean. A leg that was dead stays dead and is not read.
+
+The previous index is caught up, by `repeat` and then `publish`, before the follower is constructed — not after. `publish` on the previous index is permissionless, and no call moves the follower's base day once it is stored, so a publication on the previous index on or after that day orphans the follower: the state copied at construction is short of a day, nothing reverts it, and the follower's first `publish` can never run, because the day it waits for has passed. The answer is a new follower, constructed against the day the previous index has reached.
 
 ### reading
 
-`latest()` returns the day and the published level. `leg(i)` returns the mean, the highest mean, whether the leg is alive, the source address and the weight. A lease reads `latest()`. It does not call `publish`.
+`latest()` returns the day and the published level. `leg(i)` returns the mean, the highest mean, whether the leg is alive, the source address and the weight. The rest of the stored state a following index's constructor copies — `closes(leg)`, `sum(leg)`, `count(leg)`, `previousMean(leg)`, `previousClose(leg)` and `wide()` — is read by the calls named in the Index section above. A lease reads `latest()`. It does not call `publish`.
 
 ## Versions
 
@@ -203,6 +205,18 @@ The parameters of the calculation are on the [century index](century-index.md) p
 | gas ceiling | 5 gwei base fee | the daily run |
 
 The daily run writes the Oracle, then calls `publish`. While the base fee is above the gas ceiling it waits. If the day ends before the fee comes down, that day is missed and is published the next day by `repeat`.
+
+## the week
+
+`Metal.XAU/USD` and `FX.USD/CNH` are market-hours feeds. Their Hermes schedules are `America/New_York;0000-1700&1800-2400,0000-1700&1800-2400,0000-1700&1800-2400,0000-1700&1800-2400,0000-1700,C,1800-2400` for gold and `America/New_York;O,O,O,O,0000-1700,C,1700-2400` for the yuan, both with 25 december and 1 january closed and gold with good friday. In UTC: both are shut from friday 22:00, the yuan reopens sunday 22:00 and gold sunday 23:00. A print is fresh only on its own UTC day, so on saturday those two legs cannot be fresh and `publish` reverts. On sunday it can succeed only after 23:00 UTC.
+
+The missed day is therefore the regular week, not an outage. Most weeks are five `publish` days and two `repeat` days, and a market holiday on a weekday is a third `repeat` day.
+
+- A saturday run makes no `publish`: two legs cannot be fresh. Its Oracle write is spent, because `repeat` does not read the Oracle.
+- The sunday run attempts `publish` only when it sits after 23:00 UTC, with that day's Pyth updates in `updateData`. Otherwise sunday is a missed day too.
+- The monday run calls `repeat` for saturday, `repeat` again for sunday when sunday was missed, then `publish` for monday. The order is forced: `repeat` stores the last published day plus one and refuses to run while today is only one day ahead.
+
+`repeat` carries the previous close of every living leg, BTC and ETH among them, because it reads no source at all. That is the carry a closed market has always made, and the index page states it as the shape of the week.
 
 ## deploy record
 
@@ -238,6 +252,8 @@ The implementation is Solidity, tested with Forge. The oracle program is Rust, i
 - `setSource` does not change the address `Versions` returns
 - `repeat` writes the previous close into the window, runs the step and death, and fails when called for the current day
 - `repeat` does not spend an `allow`
+- a saturday and a sunday closed by two `repeat` calls and then a monday `publish` reproduce the level a five-day week of `publish` would
 - a source change before 30 days fails
 - `setCurrent` fails unless the new index's `previous()` is the current version and its `day()` is set
+- a following index's constructor fails when `previous().day()` is not set, and its base day does not move when the previous index publishes again
 - the first day of a following index copies the window and the level, applies no return, and the next day's step uses the mean stored on that first day

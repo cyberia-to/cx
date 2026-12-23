@@ -1,6 +1,6 @@
 ---
 tags: cyberia, protocol, cybernomics
-alias: century index
+alias: century index, rent index, land rent index, LRI, cyberia index, rent indexation, value preservation index, century annex, rent annex
 crystal-type: pattern
 crystal-domain: cyberia
 ---
@@ -20,11 +20,11 @@ Over the legs still alive at the start of the day:
 
     level(t) = level(t−1) × Σ weight × mean(t) / mean(t−1)  /  Σ weight
 
-Divide by the sum of the living weights. The weight in that sum is the basis-point weight from the basket. One CX holds `(weight / 10,000) × level / mean` of each living leg. The amounts held change every day. The weights do not.
+Divide by the sum of the living weights. The weight in that sum is the basis-point weight from the basket. One CX holds `weight / Σ weight × level / mean` of each living leg, over the same sum of living weights the step divides by. Before a death that sum is 10,000. The amounts held change every day. The weights do not.
 
 A leg leaves on the day after its mean is strictly below the `death line`. A mean equal to the line stays. Its weight stays with the legs that remain. It does not come back. The day it crosses the line still counts. A later recovery does not.
 
-A close outside the `jump bound` against the previous close is rejected. The day does not publish. `publish` does not fill a missing print with yesterday's price. The day stays unpublished. `repeat` may later close that one missed day with the previous close of each living leg. It does not read the sources. A price written on a later day starts on that day. The integer form of the step is in [specs/eth.md](eth.md).
+A close outside the `jump bound` against the previous close is rejected. The day does not publish. `publish` does not fill a missing print with yesterday's price. The day stays unpublished. `repeat` may later close a missed day — that one, or a day whose markets were shut — with the previous close of each living leg. It does not read the sources. A price written on a later day starts on that day. The integer form of the step is in [specs/eth.md](eth.md).
 
 The invoice is the rent in CX converted at the published level of that day. Anything written in the payment currency is a separate clause.
 
@@ -85,3 +85,11 @@ Worked invoice. Rent of $100,000 a year, signed when the level is $1.25, is 80,0
 ## publication
 
 The deployment publishes one number a day at the address named in the lease. `cx.cyberia.eth` points at Versions, which a new lease reads to find the current version. A lease already signed does not read Versions.
+
+## the week
+
+The index has one number for every UTC day. Two of the seven are not a fresh reading: they carry the previous close of every leg.
+
+GOLD and CNY are read from market-hours feeds. Both are shut from friday 22:00 UTC; the offshore yuan reopens sunday 22:00 UTC and gold sunday 23:00 UTC; both are shut on 25 december and 1 january, and gold on good friday. A print counts only on its own UTC day, so saturday has no print of those two legs and cannot publish. Sunday has one only in its last hour.
+
+So the regular week is five published days and two repeated ones, and a market holiday on a weekday is a third. Saturday carries friday's close. Sunday carries it too, unless the publication of that day falls after 23:00 UTC. This is not an incident; it is what a closed market has always meant for a daily index, and the level a tenant reads says so. The calls that close those days are in [specs/eth.md](eth.md).

@@ -147,8 +147,9 @@ pub fn render_history(
     body.push_str("## sources\n\n");
     body.push_str(
         "this series is a reconstruction from free public data — evidence and orientation, \
-         never the contractual fix. a signed annex names its own sources with fallbacks, \
-         per the cessation waterfall in [[century-index]].\n\n",
+         never the contractual fix. a signed lease names its own sources with fallbacks, \
+         per the order a dead source is replaced in, in the basket of \
+         [[century-index]].\n\n",
     );
     body.push_str("| leg | source | observed range |\n|---|---|---|\n");
     for leg in crate::index::LEGS.iter() {

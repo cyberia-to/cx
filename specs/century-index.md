@@ -88,8 +88,8 @@ The deployment publishes one number a day at the address named in the lease. `cx
 
 ## the week
 
-The index has one number for every UTC day. Two of the seven are not a fresh reading: they carry the previous close of every leg.
+The index has one number for every UTC day. One or two of the seven are not a fresh reading: they carry the previous close of every leg.
 
-GOLD and CNY are read from market-hours feeds. Both are shut from friday 22:00 UTC; the offshore yuan reopens sunday 22:00 UTC and gold sunday 23:00 UTC; both are shut on 25 december and 1 january, and gold on good friday. A print counts only on its own UTC day, so saturday has no print of those two legs and cannot publish. Sunday has one only in its last hour.
+GOLD and CNY are read from market-hours feeds, whose schedules are given in New York time. Both are shut from friday 17:00 New York; the offshore yuan reopens sunday 17:00 and gold sunday 18:00; both are shut on 25 december and 1 january, and gold on good friday. In UTC the boundary moves with US daylight time: shut from friday 22:00 and open again sunday 22:00 and 23:00 under EST, friday 21:00 and sunday 21:00 and 22:00 under EDT. A print counts only on its own UTC day, so saturday has no print of those two legs and cannot publish. Sunday has one only in its last hours, and a publication after 23:00 UTC has one in either part of the year.
 
-So the regular week is five published days and two repeated ones, and a market holiday on a weekday is a third. Saturday carries friday's close. Sunday carries it too, unless the publication of that day falls after 23:00 UTC. This is not an incident; it is what a closed market has always meant for a daily index, and the level a tenant reads says so. The calls that close those days are in [specs/eth.md](eth.md).
+So the regular week is five or six published days and two or one repeated ones, and a market holiday on a weekday is one more repeated day. Saturday always carries friday's close. Sunday carries it too, unless the publication of that day falls after 23:00 UTC. This is not an incident; it is what a closed market has always meant for a daily index, and the level a tenant reads says so. The calls that close those days are in [specs/eth.md](eth.md).

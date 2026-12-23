@@ -12,19 +12,19 @@ CX is the unit a long lease is written in. The lease owes a number of CX. That n
 
 The index is one formula and a short list of parameters. The formula is below. The parameters are in the next section, and every number the formula uses is one of them.
 
-Eight legs, the weights in the basket table. One step each UTC day. The base day is the day the deployment first publishes. On that day one CX is the base level.
+Eight legs, the weights in the basket table. One step each UTC day. The base day of the first deployment is the day it first publishes. On that day one CX is the base level, one dollar. An index deployed to follow another copies the previous level on its first day and applies no return.
 
-Each leg's price for the step is the mean of its daily closes, up to the last `window` of them. Until that many closes exist, the mean is of the closes since the base day.
+Each leg's price for the step is the mean of its daily closes, up to the last `window` of them. Until that many closes exist, the mean is of the closes it has. A following index begins with the closes copied from the index it follows.
 
 Over the legs still alive at the start of the day:
 
     level(t) = level(t−1) × Σ weight × mean(t) / mean(t−1)  /  Σ weight
 
-Divide by the sum of the living weights. One CX holds `weight × level / mean` of each living leg. The amounts held change every day. The weights do not.
+Divide by the sum of the living weights. The weight in that sum is the basis-point weight from the basket. One CX holds `(weight / 10,000) × level / mean` of each living leg. The amounts held change every day. The weights do not.
 
-A leg leaves on the day after its mean closes below the `death line`, a fraction of the highest mean it has reached since the base day. Its weight stays with the legs that remain. It does not come back. The day it crosses the line still counts. A later recovery does not.
+A leg leaves on the day after its mean is strictly below the `death line`. A mean equal to the line stays. Its weight stays with the legs that remain. It does not come back. The day it crosses the line still counts. A later recovery does not.
 
-A close outside the `jump bound` against the previous close is rejected. The day does not publish. A source with no print for this UTC day is not filled with yesterday's print. The day does not publish.
+A close outside the `jump bound` against the previous close is rejected. The day does not publish. `publish` does not fill a missing print with yesterday's price. The day stays unpublished. `repeat` may later close that one missed day with the previous close of each living leg. It does not read the sources. A price written on a later day starts on that day. The integer form of the step is in [specs/eth.md](eth.md).
 
 The invoice is the rent in CX converted at the published level of that day. Anything written in the payment currency is a separate clause.
 
@@ -35,19 +35,13 @@ The parameters of the calculation. They are set when an index is deployed, and n
 | parameter | value | what it sets |
 |---|---|---|
 | weights | the basket table, 10,000 in all | the share of each leg in the daily step |
-| base level | 1 dollar | the level on the base day |
+| base level | 1 dollar on the first deployment; a following index copies the previous level | the level on the base day |
 | step | one UTC day | how often the level moves |
 | window | 365 closes | how many daily closes make the mean of a leg |
 | death line | one tenth of the highest mean | where a leg leaves the index |
 | jump bound | five times up, one fifth down | the largest move of one close against the previous close that is accepted |
 
-The parameters set these ceilings. They are computed, not chosen.
-
-| ceiling | value | from |
-|---|---|---|
-| the most one close can move the mean of its leg, once the window is full | the new close less the close that leaves the window, divided by the window; the new close is at most five times the previous one | window, jump bound |
-
-The waits that govern a deployment — how long a change of source, of poster or of version waits — are parameters of the contracts, in [specs/eth.md](eth.md). The two periods a lease uses are here.
+The waits that govern a deployment — how long a change of source, a grant of a write right, or a new version waits — are parameters of the contracts, in [specs/eth.md](eth.md). The two periods a lease uses are here.
 
 | period | value | what it sets |
 |---|---|---|
@@ -71,7 +65,7 @@ Weights are in basis points. 10,000 is the whole index. The contract reads the p
 
 A source that goes the `dead source` period without a print is dead.
 
-A dead source is replaced, in order, by the next price in its check column, then by a successor named by a regulator, then by an equivalent price from an independent expert, then by holding the last mean unchanged. A held mean does not settle an invoice. Replacing a source does not change a weight, and it does not change the version. The index address stays. The call is in [specs/eth.md](eth.md).
+A dead source is replaced by `setSource`, in order: the next price in its check column, then a successor named by a regulator, then an equivalent price from an independent expert, then a source that returns the last close. A source that returns the last close does not settle an invoice. `publish` does not itself carry a missing print. Replacing a source does not change a weight, and it does not change the version. The index address stays. The call is in [specs/eth.md](eth.md).
 
 ## lease
 
